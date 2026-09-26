@@ -3,7 +3,7 @@
 	import "./app.css";
 	import Switch from "$lib/components/ui/switch/switch.svelte";
 	import { Slider } from "$lib/components/ui/slider/index";
-	import { PowerIcon, PowerOffIcon } from "lucide-svelte";
+	import { PowerIcon, PowerOffIcon } from "@lucide/svelte";
 	import Button from "$lib/components/ui/button/button.svelte";
 
 	let power = $state(true);
@@ -154,7 +154,6 @@
 						checked={hideWatchedVideos}
 						onCheckedChange={(checked) => {
 							hideWatchedVideos = !!checked;
-							console.log({ hideWatchedVideos });
 							handleChange();
 						}}
 					/>

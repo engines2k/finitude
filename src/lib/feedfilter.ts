@@ -203,8 +203,8 @@ export default class FeedFilter {
 			const age = this._getVideoAge(video, viewType);
 			isDev && console.log(`${video.querySelector('.ytLockupMetadataViewModelTitle span')?.textContent} has age of ${age} seconds`);
 			return age >= this.settings.ageLimitSeconds;
-		} catch (e) {
-			isDev && console.log("Video age lookup for failed:", e.message, video);
+		} catch (err: any) {
+			isDev && console.log("Video age lookup for failed:", err.message, video);
 		}
 	}
 
