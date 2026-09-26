@@ -123,7 +123,7 @@ export default class FeedFilterer {
 		if (continuator)
 			continuator.style.display = 'none';
 		else {
-			console.error(`[finitude]: Unable to locate continuation element`);
+			isDev && console.error(`[finitude]: Unable to locate continuation element`);
 			isDev && console.log({ subsFeed, continuator })
 		}
 		this.addFeedEndMessage();
