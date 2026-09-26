@@ -1,9 +1,11 @@
+const devMode = import.meta.env.DEV
+
 export default defineBackground(() => {
 
 	browser.runtime.onMessage.addListener((message, _, __) => {
-		console.log('[Background] Received message:', message);
+		devMode && console.log('[Background] Received message:', message);
 		if (message.type === 'saveFilterSettings') {
-			console.log('[Background] Saving settings:', message.quantity, message.unit);
+			devMode && console.log('[Background] Saving settings:', message.quantity, message.unit);
 			browser.storage.local.set({
 				power: message.power,
 				filterQuantity: message.quantity,
@@ -14,21 +16,21 @@ export default defineBackground(() => {
 				hideVideoPercentage: message.hideVideoPercentage
 
 			}).then(() => {
-				console.log('[Background] Settings saved, querying tabs...');
+				devMode && console.log('[Background] Settings saved, querying tabs...');
 				browser.tabs.query({ url: 'https://www.youtube.com/*' }).then((tabs) => {
-					console.log('[Background] Found tabs:', tabs.length);
+					devMode && console.log('[Background] Found tabs:', tabs.length);
 					for (const tab of tabs) {
 						browser.tabs.sendMessage(tab.id!, { type: 'filterSettingsChanged' });
 					}
 				});
 			}).catch(err => {
-				console.error('[Background] Error saving settings:', err);
+				devMode && console.error('[Background] Error saving settings:', err);
 			});
 		}
 	});
 
 	browser.runtime.onMessage.addListener((message, _, sendResponse) => {
-		console.log('[Background] getFilterSettings request:', message);
+		devMode && console.log('[Background] getFilterSettings request:', message);
 		if (message.type === 'getFilterSettings') {
 			browser.storage.local.get({
 				power: true,
@@ -39,7 +41,7 @@ export default defineBackground(() => {
 				hideWatchedVideos: false,
 				hideVideoPercentage: .75,
 			}).then((result) => {
-				console.log('[Background] Returning settings:', result);
+				devMode && console.log('[Background] Returning settings:', result);
 				sendResponse({
 					power: result.power as boolean,
 					quantity: result.filterQuantity as string,
@@ -50,7 +52,7 @@ export default defineBackground(() => {
 					hideVideoPercentage: result.hideVideoPercentage as number,
 				});
 			}).catch(err => {
-				console.error('[Background] Error getting settings:', err);
+				devMode && console.error('[Background] Error getting settings:', err);
 			});
 			return true;
 		}
