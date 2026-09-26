@@ -6,7 +6,7 @@ const subsQuery = `ytd-browse[page-subtype="subscriptions"][role="main"] #primar
 let observer: MutationObserver | null = null;
 const FinitudeLogoUrl = (browser.runtime.getURL as (path: string) => string)('message-logo.webp');
 
-export default class FeedFilterer {
+export default class FeedFilter {
 	private QUERIES = {
 		VIDEO_SUBSCRIPTION: "ytd-item-section-renderer",
 		VIDEO_SUBSCRIPTION_GRID: "ytd-rich-item-renderer",
