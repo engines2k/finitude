@@ -1,6 +1,6 @@
 {
   "name": "Finitude",
-  "author": { "name": "Zeke Barefoot", "url": "https"//github.com/engines2k" },
+  "author": { "name": "Zeke Barefoot", "url": "https//github.com/engines2k" },
   "license": "GPL-3.0-only",
   "description": "Remove infinite scrolling from Youtube and limit feed sizes",
   "repository": { type: "git", "url": "https://github.com/engines2k" },
