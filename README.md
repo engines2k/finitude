@@ -9,7 +9,7 @@
   <h3 align="center">Finitude</h3>
 
   <p align="center">
-    Remove infinite scrolling from Youtube subscriptions.
+    Remove infinite scrolling from YouTube subscriptions.
     <br />
     <br />
     <a href="https://github.com/engines2k/finitude/issues/new?labels=bug&template=bug-report---.md">Report Bug</a>
@@ -56,7 +56,7 @@ The lack of simple options for a user wishing to minimize their experience on so
 
 ## Getting Started
 
-You can install this extension via the extention store on your browser (soon (hopefully!))
+You can install this extension via the extension store on your browser (soon (hopefully!))
 
 For development, follow the steps below for installation, testing and building.
 
@@ -86,7 +86,7 @@ For development, follow the steps below for installation, testing and building.
    firefox -profile .wxt/firefox-profile -CreateProfile "finitude" 2>/dev/null || true
    ```
 
-### Testing
+### Development
 
 ```sh
 pnpm dev
