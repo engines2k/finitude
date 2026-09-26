@@ -122,7 +122,7 @@ Feel free to drop a star if you like.
 
 ## License
 
-Distributed under GNU GPL v3. See `LICENSE.txt` for more information.
+Distributed under GNU GPL v3. See `LICENSE` for more information.
 
 
 ## Contact
