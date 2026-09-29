@@ -6,7 +6,7 @@
   "repository": { "type": "git", "url": "https://github.com/engines2k" },
   "homepage": "https://github.com/engines2k/finitude",
   "private": true,
-  "version": "1.0.4",
+  "version": "1.0.5",
   "type": "module",
   "scripts": {
     "dev": "wxt -b firefox",
