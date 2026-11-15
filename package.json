@@ -1,9 +1,15 @@
 {
   "name": "Finitude",
-  "author": { "name": "Zeke Barefoot", "url": "https//github.com/engines2k" },
+  "author": {
+    "name": "Zeke Barefoot",
+    "url": "https//github.com/engines2k"
+  },
   "license": "GPL-3.0-only",
   "description": "Remove infinite scrolling from Youtube and limit feed sizes",
-  "repository": { "type": "git", "url": "https://github.com/engines2k" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/engines2k"
+  },
   "homepage": "https://github.com/engines2k/finitude",
   "private": true,
   "version": "1.0.5",
@@ -37,6 +43,7 @@
     "wxt": "^0.20.6"
   },
   "dependencies": {
-    "bits-ui": "^2.16.3"
+    "bits-ui": "^2.16.3",
+    "playwright": "^1.65.1"
   }
 }
