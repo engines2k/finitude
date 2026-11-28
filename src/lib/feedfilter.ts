@@ -13,9 +13,8 @@ export class AbstractFeedFilter {
 	async loadSettings() {
 		try {
 			const response = await browser.runtime.sendMessage({ type: 'getFilterSettings' }) as { settings: FilterSettings } | undefined;
-			if (response) {
+			if (response)
 				this.settings = response.settings;
-			}
 		} catch (err) {
 			isDev && console.error('[finitude] Error loading settings:', err);
 		}
@@ -112,17 +111,6 @@ export class FeedFilter extends AbstractFeedFilter {
 
 	filterVideos(_target: NodeList | Element) {
 		this._handleFeedMutation();
-	}
-
-	async loadSettings() {
-		try {
-			const response = await browser.runtime.sendMessage({ type: 'getFilterSettings' }) as { settings: FilterSettings } | undefined;
-			if (response) {
-				this.settings = response.settings;
-			}
-		} catch (err) {
-			isDev && console.error('[finitude] Error loading settings:', err);
-		}
 	}
 
 	stopFeedContinuation = () => {
