@@ -1,6 +1,26 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
+
+export interface FilterSettings {
+	power: boolean;
+	ageLimitSeconds: number;
+	hideMostRelevantSection: boolean;
+	hideShortsSection: boolean;
+	hideWatchedVideos: boolean;
+	hideVideoPercentage: number;
+}
+
+export const defaultFilterSettings = {
+	power: true,
+	ageLimitSeconds: 86400,
+	hideMostRelevantSection: true,
+	hideShortsSection: true,
+	hideWatchedVideos: false,
+	hideVideoPercentage: .75,
+};
+
+
 export function unitsToSeconds(quantity: number, unit: string) {
 	const multiplierUnits: Record<string, number> = {
 		"s": 1,

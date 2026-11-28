@@ -1,3 +1,5 @@
+import { type FilterSettings, defaultFilterSettings } from "$lib/utils";
+
 const devMode = import.meta.env.DEV
 
 export default defineBackground(() => {
@@ -5,16 +7,9 @@ export default defineBackground(() => {
 	browser.runtime.onMessage.addListener((message, _, __) => {
 		devMode && console.log('[Background] Received message:', message);
 		if (message.type === 'saveFilterSettings') {
-			devMode && console.log('[Background] Saving settings:', message.quantity, message.unit);
+			devMode && console.log('[Background] Saving settings:', message.settings);
 			browser.storage.local.set({
-				power: message.power,
-				filterQuantity: message.quantity,
-				filterUnit: message.unit,
-				hideMostRelevantSection: message.hideMostRelevantSection,
-				hideShortsSection: message.hideShortsSection,
-				hideWatchedVideos: message.hideWatchedVideos,
-				hideVideoPercentage: message.hideVideoPercentage
-
+				settings: message.settings,
 			}).then(() => {
 				devMode && console.log('[Background] Settings saved, querying tabs...');
 				browser.tabs.query({ url: 'https://www.youtube.com/*' }).then((tabs) => {
@@ -33,23 +28,11 @@ export default defineBackground(() => {
 		devMode && console.log('[Background] getFilterSettings request:', message);
 		if (message.type === 'getFilterSettings') {
 			browser.storage.local.get({
-				power: true,
-				filterQuantity: '24',
-				filterUnit: 'hours',
-				hideMostRelevantSection: true,
-				hideShortsSection: true,
-				hideWatchedVideos: false,
-				hideVideoPercentage: .75,
+				settings: structuredClone(defaultFilterSettings),
 			}).then((result) => {
 				devMode && console.log('[Background] Returning settings:', result);
 				sendResponse({
-					power: result.power as boolean,
-					quantity: result.filterQuantity as string,
-					unit: result.filterUnit as string,
-					hideMostRelevantSection: result.hideMostRelevantSection as boolean,
-					hideShortsSection: result.hideShortsSection as boolean,
-					hideWatchedVideos: result.hideWatchedVideos as boolean,
-					hideVideoPercentage: result.hideVideoPercentage as number,
+					settings: result.settings as FilterSettings,
 				});
 			}).catch(err => {
 				devMode && console.error('[Background] Error getting settings:', err);

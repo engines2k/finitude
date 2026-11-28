@@ -5,25 +5,18 @@
 	import { Slider } from "$lib/components/ui/slider/index";
 	import { PowerIcon, PowerOffIcon } from "@lucide/svelte";
 	import Button from "$lib/components/ui/button/button.svelte";
-	import { FeedFilterSettings } from "$lib/feedfilter";
+	import {
+		unitsToSeconds,
+		defaultFilterSettings,
+		type FilterSettings,
+	} from "$lib/utils";
 
-	let settings: FeedFilterSettings = $state({
-		power: true,
-		ageLimitSeconds: 86400,
-		quantity: "24",
-		unit: "hours",
-		hideMostRelevantSection: true,
-		hideShortsSection: true,
-		hideWatchedVideos: false,
-		hideVideoPercentage: 0.75,
-	});
-	let power = $state(true);
+	let settings: FilterSettings = $state(
+		structuredClone(defaultFilterSettings),
+	);
+
 	let quantity = $state("24");
 	let unit = $state("hours");
-	let hideMostRelevantSection = $state(true);
-	let hideShortsSection = $state(true);
-	let hideWatchedVideos = $state(false);
-	let hideVideoPercentage = $state(0.75);
 
 	let loading = $state(true);
 	let saving = $state(false);
@@ -32,27 +25,8 @@
 		try {
 			const response = (await browser.runtime.sendMessage({
 				type: "getFilterSettings",
-			})) as
-				| {
-						settings: FeedFilterSettings;
-						power: boolean;
-						quantity: string;
-						unit: string;
-						hideMostRelevantSection: boolean;
-						hideShortsSection: boolean;
-						hideWatchedVideos: boolean;
-						hideVideoPercentage: number;
-				  }
-				| undefined;
+			})) as { settings: FilterSettings } | undefined;
 			if (response) {
-				power = response.power;
-				quantity = response.quantity;
-				unit = response.unit;
-				hideMostRelevantSection = response.hideMostRelevantSection;
-				hideShortsSection = response.hideShortsSection;
-				hideWatchedVideos = response.hideWatchedVideos;
-				hideVideoPercentage = response.hideVideoPercentage;
-
 				settings = response.settings;
 			}
 		} catch (err) {
@@ -64,17 +38,12 @@
 
 	async function saveSettings() {
 		saving = true;
+		settings.ageLimitSeconds = unitsToSeconds(Number(quantity), unit);
+
 		try {
 			await browser.runtime.sendMessage({
 				type: "saveFilterSettings",
-				power,
-				unit,
-				quantity,
-				hideMostRelevantSection,
-				hideShortsSection,
-				hideWatchedVideos,
-				hideVideoPercentage,
-				settings,
+				settings: $state.snapshot(settings),
 			});
 		} catch (err) {
 			console.error("[Popup] Error saving settings:", err);
@@ -99,11 +68,11 @@
 		<div class="float-right">
 			<Button
 				onclick={() => {
-					power = !power;
+					settings.power = !settings.power;
 					handleChange();
 				}}
 			>
-				{#if power}
+				{#if settings.power}
 					<PowerIcon />
 				{:else}
 					<PowerOffIcon />
@@ -114,7 +83,7 @@
 	<div>
 		{#if loading}
 			<p>Loading...</p>
-		{:else if !power}
+		{:else if !settings.power}
 			<p class="text-center">Finitude is disabled.</p>
 		{:else}
 			<div class="filter-controls">
@@ -146,9 +115,9 @@
 				<label class="flex items-center justify-between gap-2 text-sm">
 					<span>hide Most relevant section</span>
 					<Switch
-						checked={hideMostRelevantSection}
+						checked={settings.hideMostRelevantSection}
 						onCheckedChange={(checked) => {
-							hideMostRelevantSection = !!checked;
+							settings.hideMostRelevantSection = !!checked;
 							handleChange();
 						}}
 					/>
@@ -156,9 +125,9 @@
 				<label class="flex items-center justify-between gap-2 text-sm">
 					<span>hide Shorts section</span>
 					<Switch
-						checked={hideShortsSection}
+						checked={settings.hideShortsSection}
 						onCheckedChange={(checked) => {
-							hideShortsSection = !!checked;
+							settings.hideShortsSection = !!checked;
 							handleChange();
 						}}
 					/>
@@ -166,9 +135,9 @@
 				<label class="flex items-center justify-between gap-2 text-sm">
 					<span>hide watched videos</span>
 					<Switch
-						checked={hideWatchedVideos}
+						checked={settings.hideWatchedVideos}
 						onCheckedChange={(checked) => {
-							hideWatchedVideos = !!checked;
+							settings.hideWatchedVideos = !!checked;
 							handleChange();
 						}}
 					/>
@@ -178,12 +147,14 @@
 					<Slider
 						class="max-w-[75px]"
 						type="single"
-						bind:value={hideVideoPercentage}
+						bind:value={settings.hideVideoPercentage}
 						onValueChange={handleChange}
 						max={1}
 						step={0.01}
 					/>
-					<span>{Math.round(hideVideoPercentage * 100)}% watched</span
+					<span
+						>{Math.round(settings.hideVideoPercentage * 100)}%
+						watched</span
 					>
 				</label>
 			</div>

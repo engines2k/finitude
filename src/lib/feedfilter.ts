@@ -1,5 +1,5 @@
 import { VideoLookupError } from "../lib/errors"
-import { unitsToSeconds } from "../lib/utils"
+import { unitsToSeconds, type FilterSettings, defaultFilterSettings } from "../lib/utils"
 
 let lastPath = '';
 const isDev = import.meta.env.DEV;
@@ -7,35 +7,14 @@ const subsQuery = `ytd-browse[page-subtype="subscriptions"][role="main"] #primar
 let observer: MutationObserver | null = null;
 const FinitudeLogoUrl = (browser.runtime.getURL as (path: string) => string)('message-logo.webp');
 
-export interface FeedFilterSettings {
-	power: boolean;
-	ageLimitSeconds: number;
-	hideMostRelevantSection: boolean;
-	hideShortsSection: boolean;
-	hideWatchedVideos: boolean;
-	hideVideoPercentage: number;
-}
-
 export class AbstractFeedFilter {
-	settings: FeedFilterSettings = {
-		power: true,
-		ageLimitSeconds: 86400,
-		hideMostRelevantSection: true,
-		hideShortsSection: true,
-		hideWatchedVideos: false,
-		hideVideoPercentage: 0,
-	}
+	settings: FilterSettings = structuredClone(defaultFilterSettings);
 
 	async loadSettings() {
 		try {
-			const response = await browser.runtime.sendMessage({ type: 'getFilterSettings' }) as { power: boolean, quantity: string, unit: string, hideMostRelevantSection: boolean, hideShortsSection: boolean, hideWatchedVideos: boolean, hideVideoPercentage: number } | undefined;
+			const response = await browser.runtime.sendMessage({ type: 'getFilterSettings' }) as { settings: FilterSettings } | undefined;
 			if (response) {
-				this.settings.power = response.power;
-				this.settings.ageLimitSeconds = unitsToSeconds(parseInt(response.quantity), response.unit);
-				this.settings.hideMostRelevantSection = response.hideMostRelevantSection;
-				this.settings.hideShortsSection = response.hideShortsSection;
-				this.settings.hideWatchedVideos = response.hideWatchedVideos;
-				this.settings.hideVideoPercentage = response.hideVideoPercentage;
+				this.settings = response.settings;
 			}
 		} catch (err) {
 			isDev && console.error('[finitude] Error loading settings:', err);
@@ -68,15 +47,7 @@ export class FeedFilter extends AbstractFeedFilter {
 
 	private debounceTimer = 20;
 
-	settings = {
-		power: true,
-		ageLimitSeconds: 86400,
-		hideMostRelevantSection: true,
-		hideShortsSection: true,
-		hideWatchedVideos: false,
-		hideVideoPercentage: .75,
-	};
-
+	settings = structuredClone(defaultFilterSettings);
 	videoTypes = {
 		subscription: this.QUERIES.VIDEO_SUBSCRIPTION,
 		grid: this.QUERIES.VIDEO_SUBSCRIPTION_GRID,
@@ -145,14 +116,9 @@ export class FeedFilter extends AbstractFeedFilter {
 
 	async loadSettings() {
 		try {
-			const response = await browser.runtime.sendMessage({ type: 'getFilterSettings' }) as { power: boolean, quantity: string, unit: string, hideMostRelevantSection: boolean, hideShortsSection: boolean, hideWatchedVideos: boolean, hideVideoPercentage: number } | undefined;
+			const response = await browser.runtime.sendMessage({ type: 'getFilterSettings' }) as { settings: FilterSettings } | undefined;
 			if (response) {
-				this.settings.power = response.power;
-				this.settings.ageLimitSeconds = unitsToSeconds(parseInt(response.quantity), response.unit);
-				this.settings.hideMostRelevantSection = response.hideMostRelevantSection;
-				this.settings.hideShortsSection = response.hideShortsSection;
-				this.settings.hideWatchedVideos = response.hideWatchedVideos;
-				this.settings.hideVideoPercentage = response.hideVideoPercentage;
+				this.settings = response.settings;
 			}
 		} catch (err) {
 			isDev && console.error('[finitude] Error loading settings:', err);
