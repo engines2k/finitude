@@ -64,6 +64,7 @@ For development, follow the steps below for installation, testing and building.
 ### Prerequisites
 
 * pnpm
+* firefox
 
 ### Installation
 
