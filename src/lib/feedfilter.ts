@@ -1,4 +1,5 @@
 import { VideoLookupError } from "../lib/errors"
+import { unitsToSeconds } from "../lib/utils"
 
 let lastPath = '';
 const isDev = import.meta.env.DEV;
@@ -326,29 +327,3 @@ export class FeedFilter extends AbstractFeedFilter {
 
 }
 
-function unitsToSeconds(quantity: number, unit: string) {
-	const multiplierUnits: Record<string, number> = {
-		"s": 1,
-		"second": 1,
-		"seconds": 1,
-		"minute": 60,
-		"minutes": 60,
-		"m": 60,
-		"h": 3600,
-		"hour": 3600,
-		"hours": 3600,
-		"d": 86400,
-		"day": 86400,
-		"days": 86400,
-		"w": 604800,
-		"week": 604800,
-		"weeks": 604800,
-		"month": 2592000,
-		"months": 2592000,
-		"year": 31536000,
-		"years": 31536000
-	};
-
-	let multiplier = multiplierUnits[unit.toLowerCase()];
-	return (multiplier ?? NaN) * quantity;
-}
