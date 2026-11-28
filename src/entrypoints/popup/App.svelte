@@ -5,7 +5,18 @@
 	import { Slider } from "$lib/components/ui/slider/index";
 	import { PowerIcon, PowerOffIcon } from "@lucide/svelte";
 	import Button from "$lib/components/ui/button/button.svelte";
+	import { FeedFilterSettings } from "$lib/feedfilter";
 
+	let settings: FeedFilterSettings = $state({
+		power: true,
+		ageLimitSeconds: 86400,
+		quantity: "24",
+		unit: "hours",
+		hideMostRelevantSection: true,
+		hideShortsSection: true,
+		hideWatchedVideos: false,
+		hideVideoPercentage: 0.75,
+	});
 	let power = $state(true);
 	let quantity = $state("24");
 	let unit = $state("hours");
@@ -23,6 +34,7 @@
 				type: "getFilterSettings",
 			})) as
 				| {
+						settings: FeedFilterSettings;
 						power: boolean;
 						quantity: string;
 						unit: string;
@@ -40,6 +52,8 @@
 				hideShortsSection = response.hideShortsSection;
 				hideWatchedVideos = response.hideWatchedVideos;
 				hideVideoPercentage = response.hideVideoPercentage;
+
+				settings = response.settings;
 			}
 		} catch (err) {
 			console.error("[Popup] Error loading settings:", err);
@@ -60,6 +74,7 @@
 				hideShortsSection,
 				hideWatchedVideos,
 				hideVideoPercentage,
+				settings,
 			});
 		} catch (err) {
 			console.error("[Popup] Error saving settings:", err);
