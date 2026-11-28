@@ -1,4 +1,4 @@
-import FeedFilter from "$lib/feedfilter"
+import { FeedFilter } from "$lib/feedfilter"
 const isDev = import.meta.env.DEV;
 const filter = new FeedFilter(window);
 

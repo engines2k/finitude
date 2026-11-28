@@ -6,7 +6,56 @@ const subsQuery = `ytd-browse[page-subtype="subscriptions"][role="main"] #primar
 let observer: MutationObserver | null = null;
 const FinitudeLogoUrl = (browser.runtime.getURL as (path: string) => string)('message-logo.webp');
 
-export default class FeedFilter {
+export interface FeedFilterSettings {
+	power: boolean;
+	ageLimitSeconds: number;
+	hideMostRelevantSection: boolean;
+	hideShortsSection: boolean;
+	hideWatchedVideos: boolean;
+	hideVideoPercentage: number;
+}
+
+export class AbstractFeedFilter {
+	settings: FeedFilterSettings = {
+		power: true,
+		ageLimitSeconds: 86400,
+		hideMostRelevantSection: true,
+		hideShortsSection: true,
+		hideWatchedVideos: false,
+		hideVideoPercentage: 0,
+	}
+
+	async loadSettings() {
+		try {
+			const response = await browser.runtime.sendMessage({ type: 'getFilterSettings' }) as { power: boolean, quantity: string, unit: string, hideMostRelevantSection: boolean, hideShortsSection: boolean, hideWatchedVideos: boolean, hideVideoPercentage: number } | undefined;
+			if (response) {
+				this.settings.power = response.power;
+				this.settings.ageLimitSeconds = unitsToSeconds(parseInt(response.quantity), response.unit);
+				this.settings.hideMostRelevantSection = response.hideMostRelevantSection;
+				this.settings.hideShortsSection = response.hideShortsSection;
+				this.settings.hideWatchedVideos = response.hideWatchedVideos;
+				this.settings.hideVideoPercentage = response.hideVideoPercentage;
+			}
+		} catch (err) {
+			isDev && console.error('[finitude] Error loading settings:', err);
+		}
+	};
+
+	observe: () => void = () => {
+		isDev && console.log("[finitude] starting to observe");
+		let currentPath = window.location.href;
+		if (currentPath !== lastPath) {
+			lastPath = currentPath;
+			this._handleNavigation();
+		}
+	};
+
+	_handleNavigation: () => void = () => {
+		isDev && console.log("[finitude] handling navigation");
+	}
+}
+
+export class FeedFilter extends AbstractFeedFilter {
 	private QUERIES = {
 		VIDEO_SUBSCRIPTION: "ytd-item-section-renderer",
 		VIDEO_SUBSCRIPTION_GRID: "ytd-rich-item-renderer",
@@ -34,15 +83,8 @@ export default class FeedFilter {
 	};
 
 	constructor(window: Window) {
+		super();
 		window.addEventListener('yt-navigate-finish', this.handleNavigation);
-	}
-
-	observe = () => {
-		let currentPath = window.location.href;
-		if (currentPath !== lastPath) {
-			lastPath = currentPath;
-			this.handleNavigation();
-		}
 	}
 
 	handleNavigation = () => {
@@ -67,6 +109,7 @@ export default class FeedFilter {
 		isDev && console.log("observing");
 		observer && observer.disconnect();
 		if (!this.shouldRun()) return;
+
 		let subsPage = document.querySelector(subsQuery);
 		if (subsPage) {
 			isDev && console.log({ subsPage });
@@ -79,7 +122,7 @@ export default class FeedFilter {
 	};
 
 	handleFeedMutation = (records: MutationRecord[]) => {
-		this.loadSettings();
+		super.loadSettings();
 		for (const record of records) {
 			if (record.type != "childList") continue;
 			if (!this.shouldRun()) {
