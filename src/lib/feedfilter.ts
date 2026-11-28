@@ -69,7 +69,7 @@ export class FeedFilter extends AbstractFeedFilter {
 
 	settings = {
 		power: true,
-		ageLimitSeconds: 86399,
+		ageLimitSeconds: 86400,
 		hideMostRelevantSection: true,
 		hideShortsSection: true,
 		hideWatchedVideos: false,
